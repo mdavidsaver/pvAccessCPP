@@ -1981,6 +1981,8 @@ void ServerMonitorRequesterImpl::destroy()
 Monitor::shared_pointer ServerMonitorRequesterImpl::getChannelMonitor()
 {
     Lock guard(_mutex);
+    if(!_channelMonitor)
+        THROW_BASE_EXCEPTION("Monitor destroy in progress");
     return _channelMonitor;
 }
 
@@ -2009,16 +2011,14 @@ void ServerMonitorRequesterImpl::send(ByteBuffer* buffer, TransportSendControl* 
     }
     else
     {
-        Monitor::shared_pointer monitor(getChannelMonitor());
-        if (!monitor)
-            return;
-
-        // TODO asCheck ?
-
+        Monitor::shared_pointer monitor;
         bool busy = false;
-        if(_pipeline) {
+        {
             Lock guard(_mutex);
-            busy = _window_open==0;
+            if(!(monitor = _channelMonitor))
+                return;
+            if(_pipeline)
+                busy = _window_open==0;
         }
 
         MonitorElement::Ref element;
