@@ -77,6 +77,8 @@ static PVField::shared_pointer reuseOrCreatePVField(
     Field::const_shared_pointer const & field,
     PVField::shared_pointer const & existingPVField)
 {
+    if (!field)
+        THROW_BASE_EXCEPTION("NULL field");
     if (existingPVField.get() && *field == *existingPVField->getField())
         return existingPVField;
     else
